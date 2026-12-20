@@ -6,8 +6,12 @@ const filters = ['For you', 'Friends', 'Events']
 
 const posts = ref([])
 const postsLoading = ref(true)
+const composerOpen = ref(false)
+const postText = ref('')
+const posting = ref(false)
 
-onMounted(async () => {
+async function loadPosts() {
+  postsLoading.value = true
   try {
     const response = await fetch('/api/posts')
     if (!response.ok) throw new Error('Unable to load posts')
@@ -15,7 +19,29 @@ onMounted(async () => {
   } finally {
     postsLoading.value = false
   }
-})
+}
+
+async function createPost() {
+  const text = postText.value.trim()
+  if (!text) return
+
+  posting.value = true
+  try {
+    const response = await fetch('/api/posts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text }),
+    })
+    if (!response.ok) throw new Error('Unable to create post')
+    await loadPosts()
+    postText.value = ''
+    composerOpen.value = false
+  } finally {
+    posting.value = false
+  }
+}
+
+onMounted(loadPosts)
 </script>
 
 <template>
@@ -33,7 +59,7 @@ onMounted(async () => {
         <a class="nav-item" href="#"><span>♡</span> Notifications</a>
       </nav>
 
-      <button class="create-button">Create a post</button>
+      <button class="create-button" @click="composerOpen = true">Create a post</button>
     </aside>
 
     <section class="feed">
@@ -47,7 +73,7 @@ onMounted(async () => {
 
       <div class="composer">
         <span class="composer-avatar">S</span>
-        <button class="composer-input">Share something with your community...</button>
+        <button class="composer-input" @click="composerOpen = true">Share something with your community...</button>
         <button class="composer-add" aria-label="Add media">+</button>
       </div>
 
@@ -63,7 +89,7 @@ onMounted(async () => {
       </div>
 
       <p v-if="postsLoading" class="feed-status">Loading community posts...</p>
-      <article v-for="post in posts" :key="post.handle" class="post">
+      <article v-for="post in posts" :key="post.id" class="post">
         <div class="post-avatar" :class="post.color">{{ post.initials }}</div>
         <div class="post-content">
           <div class="post-meta">
@@ -109,4 +135,25 @@ onMounted(async () => {
       </section>
     </aside>
   </main>
+
+  <div v-if="composerOpen" class="modal-backdrop" @click.self="composerOpen = false">
+    <section class="composer-modal" role="dialog" aria-modal="true" aria-labelledby="composer-title">
+      <header>
+        <h2 id="composer-title">Create a post</h2>
+        <button aria-label="Close" @click="composerOpen = false">×</button>
+      </header>
+      <textarea
+        v-model="postText"
+        maxlength="500"
+        placeholder="What would you like to share?"
+        autofocus
+      ></textarea>
+      <footer>
+        <span>{{ postText.length }}/500</span>
+        <button :disabled="posting || !postText.trim()" @click="createPost">
+          {{ posting ? 'Posting...' : 'Post' }}
+        </button>
+      </footer>
+    </section>
+  </div>
 </template>
