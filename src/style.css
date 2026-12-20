@@ -192,6 +192,12 @@ h2 { margin: 0 0 18px; font-size: 14px; }
   background: #ff7657;
 }
 
+.feed-status {
+  margin: 24px 0;
+  color: #92958d;
+  font-size: 13px;
+}
+
 .post {
   display: grid;
   grid-template-columns: 44px 1fr;

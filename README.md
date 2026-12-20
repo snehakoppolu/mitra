@@ -14,3 +14,12 @@ npm run dev
 ```bash
 npm run build
 ```
+
+## Spring Boot backend
+
+The backend runs on port `8080`.
+
+```bash
+cd backend
+mvn spring-boot:run
+```

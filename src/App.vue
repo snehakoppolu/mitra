@@ -1,27 +1,21 @@
 <script setup>
-import { ref } from 'vue'
+import { onMounted, ref } from 'vue'
 
 const activeFilter = ref('For you')
 const filters = ['For you', 'Friends', 'Events']
 
-const posts = [
-  {
-    name: 'Aarav',
-    handle: '@aarav',
-    time: '12m',
-    initials: 'A',
-    color: 'coral',
-    text: 'Found the coziest little cafe for our catch-up this weekend.',
-  },
-  {
-    name: 'Maya',
-    handle: '@maya',
-    time: '28m',
-    initials: 'M',
-    color: 'violet',
-    text: 'Everyone showed up for the park cleanup! Mitra makes planning feel easy.',
-  },
-]
+const posts = ref([])
+const postsLoading = ref(true)
+
+onMounted(async () => {
+  try {
+    const response = await fetch('/api/posts')
+    if (!response.ok) throw new Error('Unable to load posts')
+    posts.value = await response.json()
+  } finally {
+    postsLoading.value = false
+  }
+})
 </script>
 
 <template>
@@ -68,6 +62,7 @@ const posts = [
         </button>
       </div>
 
+      <p v-if="postsLoading" class="feed-status">Loading community posts...</p>
       <article v-for="post in posts" :key="post.handle" class="post">
         <div class="post-avatar" :class="post.color">{{ post.initials }}</div>
         <div class="post-content">
